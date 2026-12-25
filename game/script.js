@@ -165,7 +165,7 @@ function movePlayer() {
         const saved = player;
         player = p;
         moveOnePlayer();
-        player = saved;
+        player = networkPlayers[myId] || Object.values(networkPlayers)[0];
         if (finished || level !== networkLevelBefore) break;
       }
     }
