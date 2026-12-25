@@ -592,7 +592,7 @@ function renderLobby(){
   });
   document.getElementById("lobbyPlayers").textContent=Object.values(networkPlayers).map(p=>"Игрок "+(p.id+1)+(p.id===myId?" (ты)":"")).join(" • ");
   document.getElementById("startNetwork").classList.toggle("hidden",!isHost);
-  document.getElementById("lobbyMessage").textContent="Выберите цвет. Игроков: "+Object.keys(networkPlayers).length+"/3";
+  document.getElementById("lobbyMessage").textContent="Выберите цвет. Игроков: "+Object.keys(networkPlayers).length+"/2";
 }
 function addPlayer(id){
   const color=colors.find(c=>!Object.values(networkPlayers).some(p=>p.color===c));
