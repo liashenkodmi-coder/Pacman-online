@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Пэкмен</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="mainMenu" class="screen">
+    <h1>ПЭКМЕН</h1>
+    <div class="menu-buttons">
+      <button id="singlePlayer">Одиночная игра</button>
+      <button id="networkGame">Сетевая игра</button>
+    </div>
+  </main>
+
+  <main id="networkMenu" class="screen hidden">
+    <h1>СЕТЕВАЯ ИГРА</h1>
+    <div class="menu-buttons">
+      <button id="createRoom">Создать комнату</button>
+      <button id="joinRoom">Подключиться к комнате</button>
+    </div>
+    <label for="roomAddress">Адрес комнаты:</label>
+    <input id="roomAddress" type="text" placeholder="Введите адрес комнаты">
+    <p id="networkMessage" aria-live="polite"></p>
+    <button id="backToMain" class="secondary">Назад</button>
+  </main>
+
+  <main id="gameScreen" class="screen hidden">
+    <h1>ПЭКМЕН</h1>
+    <div id="lives"></div>
+    <div id="info"></div>
+    <canvas id="game" width="420" height="420"></canvas>
+    <div id="message"></div>
+    <div class="game-buttons">
+      <button id="restart">Заново</button>
+      <button id="backToMenu" class="secondary">В меню</button>
+    </div>
+  </main>
+
+  <script src="./script.js"></script>
+</body>
+</html>

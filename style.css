@@ -1,0 +1,68 @@
+* { box-sizing: border-box; }
+body {
+  background: #101426;
+  color: white;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 22px 15px;
+  min-height: 100vh;
+}
+.screen { width: 100%; max-width: 520px; margin: 0 auto; }
+.hidden { display: none !important; }
+h1 {
+  color: #ffe600;
+  letter-spacing: 4px;
+  margin: 24px 10px 32px;
+  font-size: 30px;
+}
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(100%, 340px);
+  margin: 0 auto 25px;
+}
+button {
+  background: #2857bc;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 22px;
+  font-size: 17px;
+  cursor: pointer;
+  min-height: 48px;
+}
+button:hover { background: #3974ed; }
+button:active { transform: translateY(1px); }
+button.secondary { background: #343a48; }
+button.secondary:hover { background: #4a5263; }
+label { display: block; margin: 22px 0 9px; color: #ffe9a0; font-size: 16px; }
+input {
+  width: min(100%, 340px);
+  padding: 13px;
+  border-radius: 9px;
+  border: 2px solid #2857bc;
+  background: #fff;
+  color: #17213a;
+  font-size: 16px;
+  outline: none;
+}
+#networkMessage { color: #ffdc75; min-height: 42px; max-width: 360px; margin: 14px auto; line-height: 1.4; }
+#lives { font-size: 24px; margin: 10px; }
+#info { color: #ffe9a0; font-size: 16px; margin: 10px; }
+canvas {
+  display: block;
+  margin: auto;
+  background: #050711;
+  border: 3px solid #2857bc;
+  border-radius: 10px;
+  max-width: 95%;
+  height: auto;
+}
+#message { color: #80ffac; min-height: 24px; margin: 12px; }
+.game-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+@media (max-height: 700px) {
+  h1 { margin-top: 8px; margin-bottom: 18px; }
+  body { padding-top: 8px; }
+}
