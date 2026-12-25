@@ -1,25 +1,23 @@
-const { contextBridge, ipcRenderer } =
-  require('electron');
+const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('lan', {
-  host: () =>
+  create: () =>
     ipcRenderer.invoke('lan-host'),
 
   join: address =>
     ipcRenderer.invoke('lan-join', address),
 
-  send: data =>
-    ipcRenderer.send('lan-send', data),
+  stop: () =>
+    ipcRenderer.invoke('lan-stop'),
 
-  onData: callback =>
-    ipcRenderer.on(
-      'lan-data',
-      (event, data) => callback(data)
-    ),
+  lock: () => {},
 
-  onStatus: callback =>
-    ipcRenderer.on(
-      'lan-status',
-      (event, status) => callback(status)
-    )
+  send: message =>
+    ipcRenderer.send('lan-send', message),
+
+  onEvent: callback => {
+    ipcRenderer.on('lan-event', (event, data) => {
+      callback(data);
+    });
+  }
 });
