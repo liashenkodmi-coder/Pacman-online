@@ -1,10 +1,11 @@
 const { app, BrowserWindow, Menu, ipcMain } = require('electron');
 const path = require('path');
 const net = require('net');
+const os = require('os');
 
 let win;
-let server;
-let socket;
+let server = null;
+let socket = null;
 const PORT = 45678;
 
 function createWindow() {
@@ -14,7 +15,7 @@ function createWindow() {
     minWidth: 500,
     minHeight: 620,
     backgroundColor: '#101426',
-    title: 'Пакмен',
+    title: 'Пэкмен',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -26,126 +27,127 @@ function createWindow() {
   });
 
   Menu.setApplicationMenu(null);
-
-  win.loadFile(
-    path.join(__dirname, 'game', 'index.html')
-  );
-
-  // Временно показываем ошибки при запуске.
-  win.webContents.openDevTools({ mode: 'detach' });
-
-  win.webContents.on(
-    'did-fail-load',
-    (event, code, description) => {
-      console.error('Ошибка загрузки:', description);
-    }
-  );
+  win.loadFile(path.join(__dirname, 'game', 'index.html'));
 }
 
-function sendToGame(channel, data) {
+function sendToGame(data) {
   if (win && !win.isDestroyed()) {
-    win.webContents.send(channel, data);
+    win.webContents.send('lan-event', data);
   }
 }
 
-function setupSocket(connection) {
-  socket = connection;
-  socket.setEncoding('utf8');
+function writeMessage(connection, type, data) {
+  if (connection && !connection.destroyed) {
+    connection.write(JSON.stringify({ type, data }) + '\n');
+  }
+}
 
+function setupSocket(connection, hostSide) {
+  socket = connection;
+  connection.setEncoding('utf8');
   let buffer = '';
 
-  socket.on('data', data => {
-    buffer += data;
-
+  connection.on('data', chunk => {
+    buffer += chunk;
     const messages = buffer.split('\n');
     buffer = messages.pop();
 
     for (const message of messages) {
       try {
-        sendToGame(
-          'lan-data',
-          JSON.parse(message)
-        );
+        const { type, data } = JSON.parse(message);
+
+        if (hostSide && (type === 'direction' || type === 'color')) {
+          sendToGame({ type, data: { id: 1, [type === 'direction' ? 'dir' : 'color']: data } });
+        } else {
+          sendToGame({ type, data });
+        }
       } catch (error) {
         console.error(error);
       }
     }
   });
 
-  socket.on('close', () => {
-    sendToGame('lan-status', 'Игрок отключился');
+  connection.on('close', () => {
+    if (socket !== connection) return;
     socket = null;
+
+    sendToGame(hostSide
+      ? { type: 'peer-leave', data: 1 }
+      : { type: 'disconnected' }
+    );
   });
 
-  socket.on('error', error => {
-    sendToGame('lan-status', error.message);
+  connection.on('error', error => {
+    console.error(error.message);
   });
-
-  sendToGame('lan-status', 'Подключено!');
 }
 
+function stopNetwork() {
+  const oldSocket = socket;
+  const oldServer = server;
+  socket = null;
+  server = null;
+
+  if (oldSocket) oldSocket.destroy();
+  if (oldServer) oldServer.close();
+}
+
+ipcMain.handle('lan-stop', () => {
+  stopNetwork();
+});
+
 ipcMain.handle('lan-host', async () => {
-  try {
-    server = net.createServer(connection => {
-      if (socket) {
-        connection.destroy();
-        return;
-      }
+  stopNetwork();
 
-      setupSocket(connection);
-    });
+  server = net.createServer(connection => {
+    if (socket) {
+      writeMessage(connection, 'full');
+      connection.end();
+      return;
+    }
 
-    await new Promise((resolve, reject) => {
-      server.once('error', reject);
-      server.listen(PORT, '0.0.0.0', resolve);
-    });
+    setupSocket(connection, true);
+    writeMessage(connection, 'welcome', 1);
+    sendToGame({ type: 'peer-join', data: 1 });
+  });
 
-    return {
-      success: true,
-      port: PORT
-    };
-  } catch (error) {
-    return {
-      success: false,
-      error: error.message
-    };
-  }
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(PORT, '0.0.0.0', resolve);
+  });
+
+  server.on('error', error => console.error(error.message));
+
+  return Object.values(os.networkInterfaces())
+    .flat()
+    .filter(item => item.family === 'IPv4' && !item.internal)
+    .map(item => item.address);
 });
 
 ipcMain.handle('lan-join', async (event, address) => {
-  try {
-    const connection = net.createConnection({
-      host: address,
-      port: PORT
-    });
+  stopNetwork();
 
-    await new Promise((resolve, reject) => {
-      connection.once('connect', resolve);
-      connection.once('error', reject);
-    });
+  const connection = net.createConnection({
+    host: address,
+    port: PORT
+  });
 
-    setupSocket(connection);
+  await new Promise((resolve, reject) => {
+    connection.once('connect', resolve);
+    connection.once('error', reject);
+  });
 
-    return { success: true };
-  } catch (error) {
-    return {
-      success: false,
-      error: error.message
-    };
-  }
+  setupSocket(connection, false);
 });
 
-ipcMain.on('lan-send', (event, data) => {
-  if (socket && !socket.destroyed) {
-    socket.write(JSON.stringify(data) + '\n');
-  }
+ipcMain.on('lan-send', (event, { type, data }) => {
+  writeMessage(socket, type, data);
 });
 
 app.whenReady().then(createWindow);
 
 app.on('window-all-closed', () => {
-  if (socket) socket.destroy();
-  if (server) server.close();
+  stopNetwork();
 
   if (process.platform !== 'darwin') {
     app.quit();
