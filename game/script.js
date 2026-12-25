@@ -467,7 +467,7 @@ function draw() {
   ctx.fill();
 
   document.getElementById("lives").textContent =
-   "❤️".repeat(lives);
+   "💛".repeat(lives);
 
   let remaining = Math.ceil(
     Math.max(
@@ -489,13 +489,13 @@ function draw() {
     message;
 
   frame++;
-  requestAnimationFrame(draw);
+
 }
 
 document.addEventListener("keydown", e => {
   const direction = directions[e.code];
 
-  if (!direction) return;
+  if (!gameActive || !direction) return;
 
   e.preventDefault();
 
@@ -514,8 +514,63 @@ document.getElementById("restart").onclick = () => {
   startLevel();
 };
 
-startLevel();
-draw();
 
-setInterval(movePlayer, 160);
-setInterval(moveGhosts, 350);
+let gameActive = false;
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(screen => {
+    screen.classList.toggle("hidden", screen.id !== id);
+  });
+}
+
+function startSinglePlayer() {
+  level = 1;
+  lives = 3;
+  showScreen("gameScreen");
+  startLevel();
+  gameActive = true;
+}
+
+document.getElementById("singlePlayer").addEventListener("click", startSinglePlayer);
+
+document.getElementById("networkGame").addEventListener("click", () => {
+  gameActive = false;
+  showScreen("networkMenu");
+  document.getElementById("networkMessage").textContent = "";
+});
+
+document.getElementById("backToMain").addEventListener("click", () => {
+  showScreen("mainMenu");
+});
+
+document.getElementById("backToMenu").addEventListener("click", () => {
+  gameActive = false;
+  showScreen("mainMenu");
+});
+
+document.getElementById("createRoom").addEventListener("click", () => {
+  document.getElementById("networkMessage").textContent =
+    "Сетевое подключение пока не добавлено.";
+});
+
+document.getElementById("joinRoom").addEventListener("click", () => {
+  const address = document.getElementById("roomAddress").value.trim();
+  document.getElementById("networkMessage").textContent = address
+    ? "Сетевое подключение пока не добавлено."
+    : "Сначала введи адрес комнаты.";
+});
+
+function gameLoop() {
+  if (gameActive) draw();
+  requestAnimationFrame(gameLoop);
+}
+
+setInterval(() => {
+  if (gameActive) movePlayer();
+}, 160);
+
+setInterval(() => {
+  if (gameActive) moveGhosts();
+}, 350);
+
+gameLoop();
