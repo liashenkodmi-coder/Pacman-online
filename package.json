@@ -17,9 +17,10 @@
     "appId": "com.pacman.desktop",
     "productName": "Pacman",
     "files": [
-      "main.js",
-      "game/**/*"
-    ],
+  "main.js",
+  "preload.js",
+  "game/**/*"
+]
     "win": {
       "target": [
         "nsis"
