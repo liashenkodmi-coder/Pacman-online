@@ -612,7 +612,10 @@ document.getElementById("networkGame").onclick=async()=>{
 };
 document.getElementById("backToMain").onclick=()=>showScreen("mainMenu");
 document.getElementById("backToMenu").onclick=async()=>{await leaveNetwork();showScreen("mainMenu");};
-document.getElementById("leaveLobby").onclick=async()=>{await leaveNetwork();showScreen("networkMenu");};
+document.getElementById("leaveLobby")?.addEventListener("click", async () => {
+  await leaveNetwork();
+  showScreen("networkMenu");
+});
 document.getElementById("createRoom").onclick=async()=>{
   try{
     await leaveNetwork();isHost=true;networkMode=true;myId=0;addPlayer(0);
