@@ -19,8 +19,8 @@
     "files": [
   "main.js",
   "preload.js",
-  "game/**/*"
-]
+      "game/**/*"
+],
     "win": {
       "target": [
         "nsis"
