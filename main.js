@@ -28,6 +28,7 @@ function createWindow() {
 
   Menu.setApplicationMenu(null);
   win.loadFile(path.join(__dirname, 'game', 'index.html'));
+  win.webContents.openDevTools();
 }
 
 function sendToGame(data) {
@@ -57,7 +58,13 @@ function setupSocket(connection, hostSide) {
         const { type, data } = JSON.parse(message);
 
         if (hostSide && (type === 'direction' || type === 'color')) {
-          sendToGame({ type, data: { id: 1, [type === 'direction' ? 'dir' : 'color']: data } });
+          sendToGame({
+            type,
+            data: {
+              id: 1,
+              [type === 'direction' ? 'dir' : 'color']: data
+            }
+          });
         } else {
           sendToGame({ type, data });
         }
